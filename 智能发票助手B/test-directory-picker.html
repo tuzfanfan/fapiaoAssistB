@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试 showDirectoryPicker</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .result { margin-top: 20px; padding: 10px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+    </style>
+</head>
+<body>
+    <h1>测试 showDirectoryPicker API</h1>
+    <button onclick="testDirectoryPicker()">测试选择文件夹</button>
+    <div id="result" class="result"></div>
+
+    <script>
+        function showResult(message, isSuccess) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = `result ${isSuccess ? 'success' : 'error'}`;
+        }
+
+        async function testDirectoryPicker() {
+            try {
+                showResult('🔍 开始测试...', false);
+                
+                // 检查浏览器支持
+                if (!('showDirectoryPicker' in window)) {
+                    showResult('❌ showDirectoryPicker API 不支持', false);
+                    console.log('API not supported');
+                    return;
+                }
+
+                // 检查是否在安全上下文
+                if (!window.isSecureContext) {
+                    showResult('❌ 不在安全上下文 (需要 HTTPS 或 localhost)', false);
+                    console.log('Not in secure context');
+                    return;
+                }
+
+                showResult('🔍 正在打开文件夹选择器...', false);
+                console.log('Opening directory picker');
+                
+                const directoryHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                showResult(`✅ 成功选择文件夹: ${directoryHandle.name}`, true);
+                console.log('Successfully selected directory:', directoryHandle.name);
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    showResult('⚠️ 文件夹选择被取消', false);
+                    console.log('User aborted');
+                } else {
+                    showResult(`❌ 错误: ${err.message}`, false);
+                    console.error('Error:', err);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

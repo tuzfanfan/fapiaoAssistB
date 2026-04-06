@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API 支持测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .result { margin-top: 20px; padding: 10px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+    </style>
+</head>
+<body>
+    <h1>API 支持测试</h1>
+    <button onclick="testDirectoryPicker()">测试 showDirectoryPicker API</button>
+    <button onclick="testPDFJS()">测试 PDF.js 库</button>
+    <button onclick="testJSQR()">测试 jsQR 库</button>
+    <div id="result" class="result"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    
+    <script>
+        function showResult(message, isSuccess) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = `result ${isSuccess ? 'success' : 'error'}`;
+        }
+
+        function testDirectoryPicker() {
+            if ('showDirectoryPicker' in window) {
+                showResult('✅ showDirectoryPicker API 支持', true);
+            } else {
+                showResult('❌ showDirectoryPicker API 不支持', false);
+            }
+        }
+
+        function testPDFJS() {
+            if (typeof pdfjsLib !== 'undefined') {
+                showResult('✅ PDF.js 库加载成功', true);
+            } else {
+                showResult('❌ PDF.js 库加载失败', false);
+            }
+        }
+
+        function testJSQR() {
+            if (typeof jsQR !== 'undefined') {
+                showResult('✅ jsQR 库加载成功', true);
+            } else {
+                showResult('❌ jsQR 库加载失败', false);
+            }
+        }
+
+        // 页面加载时自动测试
+        window.onload = function() {
+            testDirectoryPicker();
+            testPDFJS();
+            testJSQR();
+        };
+    </script>
+</body>
+</html>
